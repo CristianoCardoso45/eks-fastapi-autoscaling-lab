@@ -3,6 +3,7 @@ name: Build & Deploy FastAPI to EKS
 on:
   push:
     branches: [ main ]
+
 env:
   AWS_REGION: us-east-2
   ECR_REPO: fastapi-autoscaling
@@ -33,15 +34,19 @@ jobs:
       - name: 🐳 Build Docker image
         run: |
           IMAGE_TAG=${GITHUB_SHA::8}
+          IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:$IMAGE_TAG
+
           docker build -t ${{ env.ECR_REPO }}:latest ./app
-          docker tag ${{ env.ECR_REPO }}:latest ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:$IMAGE_TAG
+          docker tag ${{ env.ECR_REPO }}:latest $IMAGE_URI
           docker tag ${{ env.ECR_REPO }}:latest ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:latest
-          echo "IMAGE_URI=${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:$IMAGE_TAG" >> $GITHUB_ENV
+
+          echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+          echo "IMAGE_URI=$IMAGE_URI"
 
       - name: 🚀 Push Docker image to ECR
         run: |
+          docker push ${{ env.IMAGE_URI }}
           docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:latest
-          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPO }}:${GITHUB_SHA::8}
 
       - name: ⚙️ Update kubeconfig
         run: |
@@ -51,6 +56,7 @@ jobs:
         run: |
           # Substitui o placeholder da imagem no YAML antes de aplicar
           sed -i "s|<ECR_REPOSITORY_URL>|${IMAGE_URI}|g" ${{ env.DEPLOYMENT_PATH }}/deployment.yaml
+          cat ${{ env.DEPLOYMENT_PATH }}/deployment.yaml  # opcional: para verificar se a imagem está correta
 
           kubectl apply -f ${{ env.DEPLOYMENT_PATH }}/namespace.yaml
           kubectl apply -f ${{ env.DEPLOYMENT_PATH }}/deployment.yaml

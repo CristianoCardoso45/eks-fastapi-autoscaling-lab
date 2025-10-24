@@ -1,2 +1,3 @@
 /.idea/*
 /infra/environment/lab_demo/.terraform/*
+/infra/environment/lab_demo/.terraform.lock.hcl

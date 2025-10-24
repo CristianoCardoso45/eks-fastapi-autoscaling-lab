@@ -11,3 +11,10 @@ def compute(n: int = 5_000_000):
     """
     result = sum(math.sqrt(i) for i in range(n))
     return {"result": result}
+
+@app.get("/health")
+def health_check():
+    """
+    Health check simples que retorna status 200 OK
+    """
+    return {"status": "OK"}

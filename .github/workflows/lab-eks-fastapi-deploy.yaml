@@ -8,7 +8,7 @@ env:
   ECR_REPO: fastapi-autoscaling
   CLUSTER_NAME: eks-fastapi-lab
   NAMESPACE: fastapi-lab
-  DEPLOYMENT_PATH: sk8
+  DEPLOYMENT_PATH: k8s
 
 jobs:
   build_push_deploy:
